@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from oss_cli import __version__
-from oss_cli.paths import TOOL_ROOT, artifacts_root, is_within_repo, packaged_script_path, repo_relative_regex, resolve_repo_root
+from oss_cli.paths import artifacts_root, is_within_repo, packaged_script_path, repo_relative_regex, resolve_repo_root
 from oss_cli.safety import classify_command
 
 APP_VERSION = __version__

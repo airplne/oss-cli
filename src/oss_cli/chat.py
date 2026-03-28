@@ -63,8 +63,9 @@ except ImportError:
                 return default or ""
             response = input(f"{prompt}: ").strip()
             return response or (default or "")
+
 from oss_cli import __version__
-from oss_cli.paths import TOOL_ROOT, packaged_script_path, resolve_repo_root
+from oss_cli.paths import packaged_script_path, resolve_repo_root, runtime_repo_root
 
 APP_VERSION = __version__
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
@@ -93,7 +94,7 @@ class ChatConfig:
     summary_file: str | None = None
     approval_context: str = "explicit-utility"
     ollama_api_url: str = DEFAULT_OLLAMA_API_URL
-    repo_root: Path = TOOL_ROOT
+    repo_root: Path = field(default_factory=runtime_repo_root)
 
 
 class ChatCLI:

@@ -56,7 +56,7 @@ Wave A was therefore executed from the repo’s actual standalone source state p
 
 The evidence bundle for these checks is in:
 
-- `backend/diagnostics/oss-cli-standalone-wave-a-20260328/`
+- `docs/evidence/oss-cli-standalone-wave-a-20260328/`
 
 Verified items:
 
@@ -83,7 +83,7 @@ Present after Wave A:
 - `.github/workflows/ci.yml`
 - `tests/`
 - `docs/runbooks/`
-- `backend/diagnostics/`
+- `docs/evidence/`
 
 The repo now reads as a standalone public tool rather than a partial extraction drop.
 

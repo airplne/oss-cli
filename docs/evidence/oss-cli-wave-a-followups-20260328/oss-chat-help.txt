@@ -1,0 +1,41 @@
+usage: oss-chat [-h] [-p PROMPT] [--plain] [--yes] [--model MODEL]
+                [--timeout TIMEOUT] [--version] [--summary-file SUMMARY_FILE]
+                [--approval-context APPROVAL_CONTEXT]
+                [--ollama-api-url OLLAMA_API_URL] [--repo-root REPO_ROOT]
+                {read,exec} ...
+
+Chat-style OSS + Ollama CLI wrapper for bounded local prompt-only, repo-read, and repo-execution turns.
+
+positional arguments:
+  {read,exec}
+    read                Run one explicit repo-read turn.
+    exec                Run one explicit repo-execution turn.
+
+options:
+  -h, --help            show this help message and exit
+  -p PROMPT, --prompt PROMPT
+                        One-shot prompt to run and exit.
+  --plain, --no-color   Disable rich terminal styling.
+  --yes                 Bypass confirmations for explicit /read and /exec
+                        actions.
+  --model MODEL         Model tag to use. Default: gpt-oss:20b
+  --timeout TIMEOUT     Timeout seconds for runner calls. Default: 420
+  --version             Show wrapper version and exit.
+  --summary-file SUMMARY_FILE
+                        Write a machine-readable turn summary JSON file.
+  --approval-context APPROVAL_CONTEXT
+                        Approval label to write into machine-readable turn
+                        summaries.
+  --ollama-api-url OLLAMA_API_URL
+                        Ollama API URL for prompt utility preflight. Default:
+                        http://127.0.0.1:11434
+  --repo-root REPO_ROOT
+                        Target repository root. Default: current working
+                        directory or OSS_REPO_ROOT.
+
+Examples:
+  python3 ollama-repo-chat.py
+  python3 ollama-repo-chat.py --repo-root /path/to/repo
+  python3 ollama-repo-chat.py -p "Summarize prompt-only mode."
+  python3 ollama-repo-chat.py read --path README.md -p "Summarize this file briefly."
+  python3 ollama-repo-chat.py exec -p "Summarize the command result." -- pwd

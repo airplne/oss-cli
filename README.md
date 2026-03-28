@@ -26,6 +26,24 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+Restricted or offline environment fallback:
+
+```bash
+pip install --no-build-isolation -e .
+```
+
+If build isolation is still unavailable locally, use the compatibility fallback:
+
+```bash
+python setup.py develop
+```
+
+Recommended install with richer terminal rendering:
+
+```bash
+pip install -e ".[rich]"
+```
+
 Runtime requirements:
 
 - Python 3.10+
@@ -58,6 +76,7 @@ Primary entrypoint:
 
 ```bash
 oss --repo-root /path/to/repo
+python -m oss_cli --repo-root /path/to/repo
 ```
 
 Additional installed helpers:
@@ -110,7 +129,12 @@ This performs receipt-only probes using `--skip-model` and proves that artifacts
 - `src/oss_cli/scripts/`: packaged runner shell scripts used at runtime
 - `tests/`: standalone and safety-critical unit tests
 - `docs/runbooks/`: execution reports and operator notes
-- `backend/diagnostics/`: evidence bundles captured during verification
+- `docs/evidence/`: evidence bundles captured during verification
+
+## Packaging Notes
+
+- `pyproject.toml` is the primary packaging source of truth
+- `setup.py` is retained only as an offline-compatible fallback for editable installs in restricted environments
 
 ## Current Limitations
 

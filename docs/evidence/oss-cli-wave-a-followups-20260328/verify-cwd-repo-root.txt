@@ -1,0 +1,5 @@
+[oss-verify] target repo: /tmp/airplne-oss-cli/tests/fixtures/sample-target-repo
+[oss-verify] repo-read probe
+[oss-verify] repo-execution probe
+[oss-verify] success
+[oss-verify] latest artifacts under /tmp/airplne-oss-cli/tests/fixtures/sample-target-repo/.oss/runs
