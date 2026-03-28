@@ -6,13 +6,16 @@ from pathlib import Path
 
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
-TOOL_ROOT = PACKAGE_ROOT.parent.parent
 PACKAGE_SCRIPT_ROOT = PACKAGE_ROOT / "scripts"
 
 
 def resolve_repo_root(raw_path: str | None = None) -> Path:
     candidate = Path(raw_path) if raw_path else Path(os.environ.get("OSS_REPO_ROOT", os.getcwd()))
     return candidate.expanduser().resolve()
+
+
+def runtime_repo_root() -> Path:
+    return resolve_repo_root()
 
 
 def repo_relative_regex(repo_root: Path) -> re.Pattern[str]:

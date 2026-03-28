@@ -1,3 +1,10 @@
+"""Compatibility-only setup.py for offline editable installs.
+
+Primary packaging metadata lives in pyproject.toml. Keep this file aligned only
+for environments where `pip install -e .` cannot complete because build tooling
+or network access is unavailable.
+"""
+
 from setuptools import find_packages, setup
 
 
@@ -11,6 +18,10 @@ setup(
     include_package_data=True,
     python_requires=">=3.10",
     install_requires=[],
+    extras_require={
+        "rich": ["rich>=13.7.0"],
+        "dev": ["pytest>=7.4"],
+    },
     entry_points={
         "console_scripts": [
             "oss=oss_cli.cli:main",

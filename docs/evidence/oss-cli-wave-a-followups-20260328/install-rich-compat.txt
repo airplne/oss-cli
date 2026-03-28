@@ -1,0 +1,25 @@
+running develop
+/tmp/oss-cli-followups-rich-venv/lib/python3.10/site-packages/setuptools/command/easy_install.py:158: EasyInstallDeprecationWarning: easy_install command is deprecated. Use build and pip and other standards-based tools.
+  warnings.warn(
+/tmp/oss-cli-followups-rich-venv/lib/python3.10/site-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools.
+  warnings.warn(
+running egg_info
+writing src/oss_cli.egg-info/PKG-INFO
+writing dependency_links to src/oss_cli.egg-info/dependency_links.txt
+writing entry points to src/oss_cli.egg-info/entry_points.txt
+writing requirements to src/oss_cli.egg-info/requires.txt
+writing top-level names to src/oss_cli.egg-info/top_level.txt
+reading manifest file 'src/oss_cli.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src/oss_cli.egg-info/SOURCES.txt'
+running build_ext
+Creating /tmp/oss-cli-followups-rich-venv/lib/python3.10/site-packages/oss-cli.egg-link (link to src)
+Adding oss-cli 0.2.0 to easy-install.pth file
+Installing oss script to /tmp/oss-cli-followups-rich-venv/bin
+Installing oss-agent script to /tmp/oss-cli-followups-rich-venv/bin
+Installing oss-chat script to /tmp/oss-cli-followups-rich-venv/bin
+Installing oss-verify script to /tmp/oss-cli-followups-rich-venv/bin
+
+Installed /tmp/airplne-oss-cli/src
+Processing dependencies for oss-cli==0.2.0
+Finished processing dependencies for oss-cli==0.2.0

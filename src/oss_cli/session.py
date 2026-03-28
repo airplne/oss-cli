@@ -6,13 +6,13 @@ import os
 import shlex
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from oss_cli import __version__
-from oss_cli.paths import TOOL_ROOT, artifacts_root
+from oss_cli.paths import artifacts_root, runtime_repo_root
 
 APP_VERSION = __version__
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
@@ -26,7 +26,7 @@ class SessionConfig:
     timeout: int = DEFAULT_TIMEOUT
     plain: bool = False
     auto_yes: bool = False
-    repo_root: Path = TOOL_ROOT
+    repo_root: Path = field(default_factory=runtime_repo_root)
 
 
 class OSSSessionController:
