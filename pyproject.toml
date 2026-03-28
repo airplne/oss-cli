@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oss-cli"
+version = "0.1.0"
+description = "Standalone bounded local OSS + Ollama CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["rich>=13.7.0"]
+
+[project.scripts]
+oss = "oss:main"
+
+[tool.setuptools]
+py-modules = ["oss", "oss_session", "oss_paths"]
