@@ -4,14 +4,29 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oss-cli"
-version = "0.1.0"
-description = "Standalone bounded local OSS + Ollama CLI"
+version = "0.2.0"
+description = "Standalone bounded local OSS CLI with repo-scoped artifacts and approval-aware execution"
 readme = "README.md"
-requires-python = ">=3.11"
-dependencies = ["rich>=13.7.0"]
+requires-python = ">=3.10"
+dependencies = []
 
 [project.scripts]
-oss = "oss:main"
+oss = "oss_cli.cli:main"
+oss-chat = "oss_cli.chat:main"
+oss-agent = "oss_cli.agent:main"
+oss-verify = "oss_cli.verify:main"
 
 [tool.setuptools]
-py-modules = ["oss", "oss_session", "oss_paths"]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+oss_cli = ["scripts/*.sh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
