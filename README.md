@@ -83,7 +83,7 @@ Additional installed helpers:
 
 ```bash
 oss-chat --repo-root /path/to/repo
-oss-agent run-task "Review the repo"
+oss-agent run-task --approval read-only "Review the repo"
 oss-verify /path/to/repo
 ```
 
@@ -92,8 +92,20 @@ Compatibility wrappers remain at the repo root for checkout-based use:
 ```bash
 python3 oss.py --repo-root /path/to/repo
 python3 ollama-repo-chat.py --repo-root /path/to/repo
-python3 ollama-agent.py run-task "Summarize the repo"
+python3 ollama-agent.py run-task --approval read-only "Summarize the repo"
 ./verify-ollama-repo-connection.sh /path/to/repo
+```
+
+From a fresh checkout you can run the CLI directly with `python3 oss.py ...`.
+The wrapper bootstraps `src/` for local execution, so you do not need
+`pip install -e .` just to exercise checkout-based developer flows.
+
+Fresh checkout smoke commands:
+
+```bash
+python3 oss.py --version
+python3 oss.py prompt --version
+pytest -q
 ```
 
 ## Examples

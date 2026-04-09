@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from oss_cli import __version__
+from oss_cli.bootstrap import build_checkout_env, module_argv
 from oss_cli.paths import resolve_repo_root
 from oss_cli.session import OSSSessionController, SessionConfig
 
@@ -103,9 +104,7 @@ def find_prp_target(repo_root: Path, raw_request: str) -> Path | None:
 
 
 def run_agent_prp(config: OSSConfig, prp_path: Path) -> int:
-    argv = [
-        sys.executable,
-        "-m",
+    argv = module_argv(
         "oss_cli.agent",
         "run-prp",
         str(prp_path),
@@ -117,16 +116,14 @@ def run_agent_prp(config: OSSConfig, prp_path: Path) -> int:
         str(config.timeout),
         "--repo-root",
         str(config.repo_root),
-    ]
+    )
     if config.plain:
         argv.append("--plain")
-    return subprocess.run(argv, cwd=str(config.repo_root)).returncode
+    return subprocess.run(argv, cwd=str(config.repo_root), env=build_checkout_env(), check=False).returncode
 
 
 def run_agent_task(config: OSSConfig, task_request: str) -> int:
-    argv = [
-        sys.executable,
-        "-m",
+    argv = module_argv(
         "oss_cli.agent",
         "run-task",
         task_request,
@@ -138,14 +135,14 @@ def run_agent_task(config: OSSConfig, task_request: str) -> int:
         str(config.timeout),
         "--repo-root",
         str(config.repo_root),
-    ]
+    )
     if config.plain:
         argv.append("--plain")
-    return subprocess.run(argv, cwd=str(config.repo_root)).returncode
+    return subprocess.run(argv, cwd=str(config.repo_root), env=build_checkout_env(), check=False).returncode
 
 
 def run_prompt_compat(config: OSSConfig, forwarded_args: list[str]) -> int:
-    argv = [sys.executable, "-m", "oss_cli.chat", "--repo-root", str(config.repo_root)]
+    argv = module_argv("oss_cli.chat", "--repo-root", str(config.repo_root))
     if config.plain:
         argv.append("--plain")
     if config.auto_yes:
@@ -155,7 +152,7 @@ def run_prompt_compat(config: OSSConfig, forwarded_args: list[str]) -> int:
     if config.timeout != DEFAULT_TIMEOUT:
         argv.extend(["--timeout", str(config.timeout)])
     argv.extend(forwarded_args)
-    return subprocess.run(argv, cwd=str(config.repo_root)).returncode
+    return subprocess.run(argv, cwd=str(config.repo_root), env=build_checkout_env(), check=False).returncode
 
 
 def handle_agent_request(config: OSSConfig, raw_request: str) -> int:

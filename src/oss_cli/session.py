@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from oss_cli import __version__
+from oss_cli.bootstrap import build_checkout_env, module_argv
 from oss_cli.paths import artifacts_root, runtime_repo_root
 
 APP_VERSION = __version__
@@ -303,9 +304,7 @@ class OSSSessionController:
     def run_agent_turn(self, subcommand: str, payload: str, turn_id: int) -> dict[str, Any]:
         summary_file = self.summary_file_for_turn(turn_id)
         trace_file = self.agent_trace_file_for_turn(turn_id)
-        argv = [
-            sys.executable,
-            "-m",
+        argv = module_argv(
             "oss_cli.agent",
             subcommand,
             payload,
@@ -319,11 +318,10 @@ class OSSSessionController:
             str(self.repo_root),
             "--summary-file",
             str(summary_file),
-        ]
+        )
         if self.config.plain:
             argv.append("--plain")
-        env = os.environ.copy()
-        env["PYTHONUNBUFFERED"] = "1"
+        env = build_checkout_env(extra_env={"PYTHONUNBUFFERED": "1"})
         with trace_file.open("w", encoding="utf-8") as handle:
             proc = subprocess.Popen(
                 argv,
@@ -354,7 +352,7 @@ class OSSSessionController:
 
     def run_chat_turn(self, forwarded_args: list[str], route: str, turn_id: int) -> dict[str, Any]:
         summary_file = self.summary_file_for_turn(turn_id)
-        argv = [sys.executable, "-m", "oss_cli.chat", "--repo-root", str(self.repo_root)]
+        argv = module_argv("oss_cli.chat", "--repo-root", str(self.repo_root))
         if self.config.plain:
             argv.append("--plain")
         if self.config.auto_yes:
@@ -366,7 +364,7 @@ class OSSSessionController:
         argv.extend(["--approval-context", self.config.approval])
         argv.extend(["--summary-file", str(summary_file)])
         argv.extend(forwarded_args)
-        subprocess.run(argv, cwd=str(self.repo_root), check=False)
+        subprocess.run(argv, cwd=str(self.repo_root), env=build_checkout_env(), check=False)
         if summary_file.exists():
             summary = json.loads(summary_file.read_text(encoding="utf-8"))
             summary["route"] = route

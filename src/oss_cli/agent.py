@@ -1507,7 +1507,7 @@ class AutonomousAgentRunner:
         self.write_receipt()
         self.write_transcript()
         self.write_final_summary(plan)
-        return 0 if self.status == "completed" else 1
+        return 0 if self.status in {"completed", "partial", "blocked"} else 1
 
 
 AutonomousPRPRunner = AutonomousAgentRunner
