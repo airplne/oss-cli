@@ -6,15 +6,16 @@ import os
 import shlex
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from oss_paths import TOOL_ROOT
+from oss_cli import __version__
+from oss_cli.bootstrap import build_checkout_env, module_argv
+from oss_cli.paths import artifacts_root, runtime_repo_root
 
-AGENT_PATH = TOOL_ROOT / "ollama-agent.py"
-CHAT_PATH = TOOL_ROOT / "ollama-repo-chat.py"
+APP_VERSION = __version__
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
 DEFAULT_TIMEOUT = int(os.environ.get("OSS_TIMEOUT_SECONDS", "420"))
 
@@ -26,7 +27,7 @@ class SessionConfig:
     timeout: int = DEFAULT_TIMEOUT
     plain: bool = False
     auto_yes: bool = False
-    repo_root: Path = TOOL_ROOT
+    repo_root: Path = field(default_factory=runtime_repo_root)
 
 
 class OSSSessionController:
@@ -34,7 +35,7 @@ class OSSSessionController:
         self.config = config
         self.repo_root = config.repo_root.resolve()
         self.session_id = f"s-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
-        self.session_dir = self.repo_root / ".oss" / "sessions" / self.session_id
+        self.session_dir = artifacts_root(self.repo_root) / "sessions" / self.session_id
         self.session_dir.mkdir(parents=True, exist_ok=True)
         self.turns_dir = self.session_dir / "turns"
         self.turns_dir.mkdir(parents=True, exist_ok=True)
@@ -58,7 +59,7 @@ class OSSSessionController:
             "started_at": self.now(),
             "approval_mode": self.config.approval,
             "model": self.config.model,
-            "shell_version": "0.1.0",
+            "shell_version": APP_VERSION,
         }
         self.session_json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
@@ -303,9 +304,8 @@ class OSSSessionController:
     def run_agent_turn(self, subcommand: str, payload: str, turn_id: int) -> dict[str, Any]:
         summary_file = self.summary_file_for_turn(turn_id)
         trace_file = self.agent_trace_file_for_turn(turn_id)
-        argv = [
-            sys.executable,
-            str(AGENT_PATH),
+        argv = module_argv(
+            "oss_cli.agent",
             subcommand,
             payload,
             "--approval",
@@ -318,11 +318,10 @@ class OSSSessionController:
             str(self.repo_root),
             "--summary-file",
             str(summary_file),
-        ]
+        )
         if self.config.plain:
             argv.append("--plain")
-        env = os.environ.copy()
-        env["PYTHONUNBUFFERED"] = "1"
+        env = build_checkout_env(extra_env={"PYTHONUNBUFFERED": "1"})
         with trace_file.open("w", encoding="utf-8") as handle:
             proc = subprocess.Popen(
                 argv,
@@ -353,7 +352,7 @@ class OSSSessionController:
 
     def run_chat_turn(self, forwarded_args: list[str], route: str, turn_id: int) -> dict[str, Any]:
         summary_file = self.summary_file_for_turn(turn_id)
-        argv = [sys.executable, str(CHAT_PATH), "--repo-root", str(self.repo_root)]
+        argv = module_argv("oss_cli.chat", "--repo-root", str(self.repo_root))
         if self.config.plain:
             argv.append("--plain")
         if self.config.auto_yes:
@@ -365,7 +364,7 @@ class OSSSessionController:
         argv.extend(["--approval-context", self.config.approval])
         argv.extend(["--summary-file", str(summary_file)])
         argv.extend(forwarded_args)
-        subprocess.run(argv, cwd=str(self.repo_root), check=False)
+        subprocess.run(argv, cwd=str(self.repo_root), env=build_checkout_env(), check=False)
         if summary_file.exists():
             summary = json.loads(summary_file.read_text(encoding="utf-8"))
             summary["route"] = route

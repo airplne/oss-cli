@@ -1,23 +1,20 @@
 # oss-cli
 
-Standalone bounded local OSS + Ollama CLI.
+`oss-cli` is a portable standalone coding-agent CLI that runs against arbitrary local repositories while preserving bounded execution, approval-aware behavior, and auditable artifacts.
 
-`oss-cli` is extracted from the CatalogBridge OSS tooling and is intended to run against arbitrary local repositories instead of being hard-wired to `cb-mono`.
+This repository is the standalone extraction baseline for OSS CLI v2. The current focus is:
 
-## What it includes
+1. standalone installability and portability
+2. repo-scoped receipts and artifacts
+3. truthful safety enforcement that Wave B can build on
 
-- agent-first main CLI
-- persistent interactive shell
-- prompt/read/exec compatibility utilities
-- bounded freeform task handling
-- PRP execution
-- receipts, summaries, and artifacts under `.oss/`
-- approval modes:
-  - `read-only`
-  - `on-request`
-  - `workspace-write`
-  - `full-access`
-- truthful `completed` / `partial` / `blocked` / `failed` outcomes
+## Guarantees
+
+- Approval modes remain explicit: `read-only`, `on-request`, `workspace-write`, `full-access`
+- Destructive commands are blocked rather than silently broadened
+- Artifacts stay rooted under the target repo’s `.oss/`
+- Prompt-only, repo-read, repo-execution, PRP, and freeform task flows report `completed`, `partial`, `blocked`, or `failed` truthfully
+- Session transcripts, command receipts, and file snapshots are preserved
 
 ## Install
 
@@ -29,70 +26,130 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-Dependencies:
+Restricted or offline environment fallback:
 
-- Python 3.11+
-- `node`
+```bash
+pip install --no-build-isolation -e .
+```
+
+If build isolation is still unavailable locally, use the compatibility fallback:
+
+```bash
+python setup.py develop
+```
+
+Recommended install with richer terminal rendering:
+
+```bash
+pip install -e ".[rich]"
+```
+
+Runtime requirements:
+
+- Python 3.10+
 - `git`
-- `ollama`
+- `node`
+- `ollama` for live model-backed turns
 
-## Target repo model
+## Standalone Model
 
-The tool repo and the target repo are separate.
+The tool repo and the target repo are intentionally separate.
 
-- tool repo: this `oss-cli` checkout
-- target repo: the repository you want OSS to inspect or edit
+- Tool repo: the `oss-cli` checkout or installed package
+- Target repo: the repository you want OSS CLI to inspect or edit
 
-By default, the target repo is the current working directory.
-You can override it with:
+Repo-root resolution:
 
 - `--repo-root /path/to/repo`
 - `OSS_REPO_ROOT=/path/to/repo`
+- fallback: current working directory
 
-## Main CLI
+Artifacts are always written into the target repo:
 
-From inside the target repo:
+- `.oss/runs/`
+- `.oss/agent-runs/`
+- `.oss/sessions/`
 
-```bash
-python3 /path/to/oss-cli/oss.py
-```
+## Entrypoints
 
-Or with the installed entrypoint:
+Primary entrypoint:
 
 ```bash
 oss --repo-root /path/to/repo
+python -m oss_cli --repo-root /path/to/repo
 ```
 
-Examples:
+Additional installed helpers:
 
 ```bash
+oss-chat --repo-root /path/to/repo
+oss-agent run-task --approval read-only "Review the repo"
+oss-verify /path/to/repo
+```
+
+Compatibility wrappers remain at the repo root for checkout-based use:
+
+```bash
+python3 oss.py --repo-root /path/to/repo
+python3 ollama-repo-chat.py --repo-root /path/to/repo
+python3 ollama-agent.py run-task --approval read-only "Summarize the repo"
+./verify-ollama-repo-connection.sh /path/to/repo
+```
+
+From a fresh checkout you can run the CLI directly with `python3 oss.py ...`.
+The wrapper bootstraps `src/` for local execution, so you do not need
+`pip install -e .` just to exercise checkout-based developer flows.
+
+Fresh checkout smoke commands:
+
+```bash
+python3 oss.py --version
+python3 oss.py prompt --version
+pytest -q
+```
+
+## Examples
+
+```bash
+oss --repo-root /path/to/repo --version
+oss --repo-root /path/to/repo --help
 oss --repo-root /path/to/repo
 oss --repo-root /path/to/repo docs/runbooks/PRP_FILE.md
 oss --repo-root /path/to/repo "Review src and tell me what is still missing"
 oss --repo-root /path/to/repo prompt -p "Summarize prompt-only mode."
 ```
 
-## Verification helper
+## Verification
 
-Run receipt-only verification against a target repo:
+Run the standalone verification helper against any local repo:
+
+```bash
+oss-verify /path/to/repo
+```
+
+Or from a checkout:
 
 ```bash
 ./verify-ollama-repo-connection.sh /path/to/repo
 ```
 
-## Artifacts
+This performs receipt-only probes using `--skip-model` and proves that artifacts land under the target repo’s `.oss/runs/`.
 
-All receipts and session data are written into the target repo:
+## Repo Layout
 
-- `.oss/runs/...`
-- `.oss/agent-runs/...`
-- `.oss/sessions/...`
+- `src/oss_cli/`: installable Python package
+- `src/oss_cli/scripts/`: packaged runner shell scripts used at runtime
+- `tests/`: standalone and safety-critical unit tests
+- `docs/runbooks/`: execution reports and operator notes
+- `docs/evidence/`: evidence bundles captured during verification
 
-## Safety posture
+## Packaging Notes
 
-This is a bounded local tool, not an unbounded autonomous agent.
+- `pyproject.toml` is the primary packaging source of truth
+- `setup.py` is retained only as an offline-compatible fallback for editable installs in restricted environments
 
-- no silent approval broadening
-- no silent destructive commands
-- blocked/manual/higher-capability work stays blocked or partial
-- child failures remain truthful
+## Current Limitations
+
+- Natural-language turns in the shell still route through the current agent/session path rather than a unified conversation engine
+- Streaming collaborative turns are Wave B work
+- Ollama must be available locally for live prompt-backed flows

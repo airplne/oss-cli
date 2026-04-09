@@ -1,0 +1,14 @@
+Script started on 2026-03-28 15:46:22-04:00 [<not executed on terminal>]
+/quit
+OSS CLI
+session=s-20260328-194622-5 approval=read-only model=gpt-oss:20b repo=/tmp/airplne-oss-cli/tests/fixtures/sample-target-repo
+trust=agent may inspect repo and run only read-only actions
+examples:
+  Execute docs/runbooks/PRP_FILE.md
+  Review src and tell me what is still missing
+  /approval
+  /approval set full-access
+  /prompt Reply with exactly: OK
+  /quit
+[agent] 
+Script done on 2026-03-28 15:46:22-04:00 [COMMAND_EXIT_CODE="0"]

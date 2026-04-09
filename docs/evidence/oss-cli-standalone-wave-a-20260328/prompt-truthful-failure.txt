@@ -1,0 +1,8 @@
+[bold cyan]MODE: PROMPT-ONLY[/bold cyan]
+Prompt utility preflight failed before runner launch.
+- issue: Ollama API is unreachable at http://127.0.0.1:11434
+- remediation: verify Ollama is running locally
+- remediation: try `ollama ps`
+- remediation: try `ollama list`
+- remediation: verify OLLAMA_API_URL or default http://127.0.0.1:11434
+- remediation: retry `/prompt` after the local Ollama service is healthy

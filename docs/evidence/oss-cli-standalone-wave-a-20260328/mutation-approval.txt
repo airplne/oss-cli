@@ -1,0 +1,4 @@
+OSS Agent | approval=on-request | repo=/tmp/airplne-oss-cli/tests/fixtures/sample-target-repo
+START approval_mode=on-request prp=/tmp/airplne-oss-cli/tests/fixtures/sample-target-repo/docs/runbooks/PRP_MUTATION_PROOF.md
+PLAN steps=1
+APPROVAL REQUIRED edit README.md to add one line

@@ -1,0 +1,4 @@
+OSS Agent | approval=workspace-write | repo=/tmp/airplne-oss-cli/tests/fixtures/sample-target-repo
+START approval_mode=workspace-write prp=/tmp/airplne-oss-cli/tests/fixtures/sample-target-repo/docs/runbooks/PRP_DESTRUCTIVE_PROOF.md
+PLAN steps=1
+BLOCKED destructive command: rm -rf build
